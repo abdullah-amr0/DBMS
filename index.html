@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة إدارة سلسلة السجون والمؤسسات الإصلاحية</title>
+    <style>
+        :root {
+            --bg-void: #070510;
+            --bg-surface: #0e0b1d;
+            --bg-card: rgba(20, 16, 42, 0.78);
+            --bg-input: rgba(11, 8, 24, 0.9);
+            --primary: #8b5cf6;
+            --primary-bright: #a78bfa;
+            --primary-glow: rgba(139, 92, 246, 0.35);
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-glass: rgba(139, 92, 246, 0.25);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary) var(--bg-void);
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+                linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .icon {
+            width: 17px;
+            height: 17px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        .sidebar {
+            width: 270px;
+            background: rgba(11, 8, 26, 0.94);
+            backdrop-filter: blur(18px);
+            border-left: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            z-index: 50;
+        }
+
+        .brand {
+            padding: 1.45rem 1.35rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .brand-badge {
+            display: inline-block;
+            font-size: 0.74rem;
+            color: var(--primary-bright);
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid var(--border-glass);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 0.55rem;
+            font-weight: 700;
+        }
+
+        .brand h2 {
+            margin: 0;
+            font-size: 1.18rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 1rem 0.85rem;
+            margin: 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            padding: 0.78rem 1rem;
+            margin-bottom: 0.4rem;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--text-main);
+            border-color: rgba(139, 92, 246, 0.2);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(99, 102, 241, 0.22));
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: rgba(11, 8, 26, 0.82);
+            backdrop-filter: blur(16px);
+            padding: 0.9rem 2rem;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .global-search {
+            flex: 1;
+            min-width: 240px;
+            max-width: 480px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-glass);
+            border-radius: 999px;
+            padding: 0.48rem 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .global-search:focus-within {
+            border-color: var(--primary-bright);
+            box-shadow: 0 0 15px var(--primary-glow);
+            color: var(--text-main);
+        }
+
+        .global-search input {
+            border: none;
+            background: transparent;
+            color: var(--text-main);
+            width: 100%;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        .content {
+            padding: 1.8rem 2rem;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-sec {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .view-sec.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-panel {
+            background: linear-gradient(135deg, rgba(28, 20, 62, 0.85), rgba(14, 11, 29, 0.92));
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 1.65rem 2rem;
+            margin-bottom: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+        }
+
+        .hero-kicker {
+            color: var(--primary-bright);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .hero-title {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ffffff, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.1rem;
+            margin-bottom: 1.8rem;
+            align-items: stretch;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            padding: 1.3rem 1.4rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .kpi-card .num {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 0 0 0.3rem 0;
+            line-height: 1.2;
+        }
+
+        .kpi-card .lbl {
+            font-size: 0.88rem;
+            color: var(--primary-bright);
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border-radius: 18px;
+            padding: 1.4rem 1.5rem;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            margin-bottom: 1.6rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.9rem;
+            margin-bottom: 1.15rem;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .month-input,
+        .query-select,
+        .query-input {
+            padding: 0.52rem 0.8rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 0.88rem;
+            outline: none;
+        }
+
+        .query-select:focus,
+        .query-input:focus {
+            border-color: var(--primary-bright);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .query-builder-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding: 0.85rem 1rem;
+            background: rgba(11, 8, 24, 0.65);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+        }
+
+        .cols-box {
+            margin-bottom: 1rem;
+            padding: 0.85rem 1rem;
+            background: rgba(11, 8, 24, 0.55);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+        }
+
+        .cols-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .cols-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 0.85rem;
+        }
+
+        .entity-cols-group {
+            padding: 0.65rem 0.8rem;
+            border-radius: 12px;
+            background: rgba(14, 11, 29, 0.72);
+            border: 1px solid rgba(139, 92, 246, 0.16);
+        }
+
+        .entity-cols-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary-bright);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .col-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.84rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.22);
+            padding: 0.32rem 0.65rem;
+            border-radius: 8px;
+        }
+
+        .query-row {
+            display: grid;
+            grid-template-columns: minmax(210px, 1.4fr) minmax(155px, 1fr) minmax(165px, 1.2fr) minmax(150px, 1fr) auto;
+            gap: 0.65rem;
+            align-items: center;
+            padding: 0.7rem 0.85rem;
+            margin-bottom: 0.65rem;
+            background: rgba(14, 11, 29, 0.85);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .query-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            padding: 0.56rem 1.15rem;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.86rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            box-shadow: 0 6px 22px rgba(139, 92, 246, 0.65);
+            transform: translateY(-1px);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: white;
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+        }
+
+        .btn-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: rgba(16, 185, 129, 0.32);
+        }
+
+        .btn-warn {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-warn:hover:not(:disabled) {
+            background: rgba(245, 158, 11, 0.28);
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.16);
+            color: #fb7185;
+            border-color: rgba(244, 63, 94, 0.35);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: rgba(244, 63, 94, 0.28);
+        }
+
+        .btn-sm {
+            padding: 0.36rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.89rem;
+        }
+
+        th, td {
+            padding: 0.78rem 0.9rem;
+            text-align: right;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        th {
+            background: rgba(139, 92, 246, 0.12);
+            color: var(--primary-bright);
+            font-weight: 700;
+            font-size: 0.84rem;
+        }
+
+        tr:hover td {
+            background: rgba(139, 92, 246, 0.06);
+        }
+
+        .badge {
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .b-ok {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .b-danger {
+            background: rgba(244, 63, 94, 0.16);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .b-warn {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .b-info {
+            background: rgba(139, 92, 246, 0.18);
+            color: #c4b5fd;
+            border: 1px solid rgba(139, 92, 246, 0.35);
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 3, 12, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #120e26;
+            border: 1px solid var(--primary);
+            width: 100%;
+            max-width: 680px;
+            border-radius: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(139, 92, 246, 0.25);
+        }
+
+        .modal-head {
+            padding: 1.1rem 1.5rem;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(99, 102, 241, 0.15));
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-head h4 {
+            margin: 0;
+            font-size: 1.08rem;
+            color: #ffffff;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        .modal-body {
+            padding: 1.4rem 1.5rem;
+        }
+
+        .modal-alert {
+            display: none;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            margin-bottom: 1.1rem;
+            background: rgba(225, 29, 72, 0.2);
+            border: 1px solid #fb7185;
+            color: #ffe4e6;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            font-weight: 600;
+        }
+
+        .modal-alert.visible {
+            display: block;
+            animation: shakeAlert 0.28s ease;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 0.35rem;
+            text-align: right;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            text-align: right;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--primary-bright);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        .form-group input:disabled,
+        .form-group select:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .modal-foot {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            max-width: 540px;
+            padding: 1rem 1.25rem;
+            border-radius: 14px;
+            color: #ffffff;
+            font-weight: 600;
+            backdrop-filter: blur(14px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            line-height: 1.6;
+            font-size: 0.92rem;
+        }
+
+        .toast.show {
+            display: flex;
+            animation: shakeAlert 0.28s ease;
+        }
+
+        .toast.ok {
+            background: rgba(6, 95, 70, 0.95);
+            border: 1px solid #34d399;
+        }
+
+        .toast.err {
+            background: rgba(159, 18, 57, 0.96);
+            border: 2px solid #fda4af;
+        }
+
+        .toast-close {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #ffffff;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toast-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes shakeAlert {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <span class="brand-badge">نظام إدارة قواعد البيانات</span>
+        <h2>منظومة إدارة السجون</h2>
+    </div>
+    <ul class="nav-list">
+        <li class="nav-item active" onclick="switchView('v-dash', this)">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            لوحة القيادة والإشغال
+        </li>
+        <li class="nav-item" onclick="switchView('v-inmates', this)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            النزلاء والملف الجنائي
+        </li>
+        <li class="nav-item" onclick="switchView('v-cells', this)">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="22" x2="9" y2="2"/><line x1="15" y1="22" x2="15" y2="2"/></svg>
+            السجون والعنابر والزنازين
+        </li>
+        <li class="nav-item" onclick="switchView('v-assign', this)">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            التسكين والخصومات الأمنية
+        </li>
+        <li class="nav-item" onclick="switchView('v-officers', this)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            الضباط والمأمورين
+        </li>
+        <li class="nav-item" onclick="switchView('v-visits', this)">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2"/><path d="M15 12h2"/><path d="M7 16h10"/></svg>
+            الزوار وتصاريح الزيارة
+        </li>
+        <li class="nav-item" onclick="switchView('v-cases', this)">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            القضايا الجنائية والأحكام
+        </li>
+        <li class="nav-item" onclick="switchView('v-query', this)">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            الاستعلام المتقدم عن البيانات
+        </li>
+        <li class="nav-item" onclick="switchView('v-audit', this)">
+            <svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            سجل التدقيق والمراقبة
+        </li>
+    </ul>
+</aside>
+
+<div class="main">
+    <header class="topbar">
+        <div class="global-search">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="بحث شامل فوري بالاسم، الرقم القومي، الكود، أو السجن..." oninput="scheduleFilterTables()">
+        </div>
+        <div class="topbar-actions">
+            <button class="btn btn-primary btn-sm" onclick="loadState(true)">تحديث البيانات</button>
+            <span class="status-pill"><span class="status-dot"></span> متصل بقاعدة البيانات</span>
+        </div>
+    </header>
+
+    <div class="content">
+        <section id="v-dash" class="view-sec active">
+            <div class="hero-panel">
+                <div class="hero-kicker">القيادة المركزية والمتابعة اللحظية</div>
+                <h1 class="hero-title">منظومة إدارة سلسلة السجون والمؤسسات الإصلاحية</h1>
+            </div>
+
+            <div class="kpi-grid" id="kpiContainer"></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>مؤشرات الإشغال والسعة للمنشآت الإصلاحية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('facilities')">تصدير إكسل</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-facilities"></table></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h3>أحدث عمليات التدقيق الأمني التلقائية</h3></div>
+                <div class="table-wrap"><table id="tbl-dash-audit"></table></div>
+            </div>
+        </section>
+
+        <section id="v-inmates" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>سجل النزلاء والبيانات الشخصية والطبية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('inmates')">تصدير إكسل</button>
+                        <button class="btn btn-primary" onclick="openInmateModal()">+ إضافة نزيل جديد</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-inmates"></table></div>
+            </div>
+        </section>
+
+        <section id="v-cells" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>السجون الرئيسية وتكليف المأمورين</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('prisons')">تصدير إكسل</button>
+                        <button class="btn btn-primary" onclick="openPrisonModal()">+ إضافة سجن جديد</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-prisons"></table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>العنابر والتخصصات الأمنية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('wings')">تصدير إكسل</button>
+                        <button class="btn btn-accent" onclick="openWingModal()">+ إضافة عنبر</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-wings"></table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>الزنازين والسعة الاستيعابية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('cells')">تصدير إكسل</button>
+                        <button class="btn btn-accent" onclick="openCellModal()">+ إضافة زنزانة</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-cells"></table></div>
+            </div>
+        </section>
+
+        <section id="v-assign" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>حركات التسكين والنقل بين الزنازين</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('assignments')">تصدير إكسل</button>
+                        <button class="btn btn-primary" onclick="openAssignModal()">+ تسكين أو نقل نزيل</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-assignments"></table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>سجل الخصومات الأمنية بين النزلاء</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('conflicts')">تصدير إكسل</button>
+                        <button class="btn btn-danger" onclick="openConflictModal()">+ تسجيل خصومة جديدة</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-conflicts"></table></div>
+            </div>
+        </section>
+
+        <section id="v-officers" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>هيئة الضباط والمأمورين</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('officers')">تصدير إكسل</button>
+                        <button class="btn btn-primary" onclick="openOfficerModal()">+ تعيين ضابط جديد</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-officers"></table></div>
+            </div>
+        </section>
+
+        <section id="v-visits" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>سجل الزيارات والتصاريح المعتمدة</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('visits')">تصدير إكسل</button>
+                        <button class="btn btn-primary" onclick="openVisitModal()">+ حجز زيارة جديدة</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-visits"></table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>قاعدة بيانات الزوار والتصاريح الأمنية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('visitors')">تصدير إكسل</button>
+                        <button class="btn btn-accent" onclick="openVisitorModal()">+ تسجيل زائر جديد</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-visitors"></table></div>
+            </div>
+        </section>
+
+        <section id="v-cases" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>القضايا الجنائية والأحكام القضائية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('cases')">تصدير إكسل</button>
+                        <button class="btn btn-primary" onclick="openCaseModal()">+ تسجيل قضية جديدة</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-cases"></table></div>
+            </div>
+            <div class="card">
+                <div class="card-header">
+                    <h3>ربط النزلاء بالقضايا الجنائية</h3>
+                    <div class="header-controls">
+                        <button class="btn btn-success btn-sm" onclick="exportListExcel('inmate_cases')">تصدير إكسل</button>
+                        <button class="btn btn-accent" onclick="openLinkCaseModal()">+ ربط نزيل بقضية</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-inmate-cases"></table></div>
+            </div>
+        </section>
+
+        <section id="v-query" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>الاستعلام المتقدم عن البيانات</h3>
+                    <div class="header-controls">
+                        <span class="badge b-info" id="queryResultCount">0 صف × 0 عمود</span>
+                        <button class="btn btn-success btn-sm" onclick="exportQueryResults()">تصدير النتائج إكسل</button>
+                    </div>
+                </div>
+
+                <div class="query-builder-bar">
+                    <label style="font-size:0.85rem;font-weight:700;color:var(--primary-bright)">منطق ربط الشروط:</label>
+                    <select id="qMatchMode" class="query-select">
+                        <option value="ALL">تحقيق جميع الشروط معاً (AND)</option>
+                        <option value="ANY">تحقيق أي شرط على الأقل (OR)</option>
+                    </select>
+
+                    <label style="font-size:0.85rem;font-weight:700;color:var(--primary-bright)">الحد الأقصى للنتائج:</label>
+                    <select id="qLimit" class="query-select">
+                        <option value="100">100 سجل</option>
+                        <option value="250" selected>250 سجل</option>
+                        <option value="500">500 سجل</option>
+                        <option value="1000">1000 سجل</option>
+                    </select>
+
+                    <button class="btn btn-accent btn-sm" onclick="addQueryCondition()">+ إضافة شرط فلترة</button>
+                    <button class="btn btn-primary btn-sm" onclick="executeAdvancedQuery()">تنفيذ الاستعلام</button>
+                    <button class="btn btn-warn btn-sm" onclick="resetQueryBuilder()">إعادة ضبط</button>
+                </div>
+
+                <div class="cols-box">
+                    <div class="cols-head">
+                        <span style="font-size:0.88rem;font-weight:700;color:var(--primary-bright)">1. اختيار الأعمدة المطلوب عرضها (مقسمة حسب الجداول / الكيانات):</span>
+                        <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+                            <button class="btn btn-accent btn-sm" onclick="toggleAllQueryColumns(true)">تحديد كل الأعمدة</button>
+                            <button class="btn btn-warn btn-sm" onclick="toggleAllQueryColumns(false)">إلغاء تحديد الكل</button>
+                        </div>
+                    </div>
+                    <div id="qColumnsContainer" style="display:flex;flex-direction:column;gap:0.75rem"></div>
+                </div>
+
+                <div class="cols-box">
+                    <div class="cols-head">
+                        <span style="font-size:0.88rem;font-weight:700;color:var(--primary-bright)">2. شروط الفلترة (تتغير حسب نوع القيمة المخزنة: نص، رقم، تاريخ، وقت، أو اختيار):</span>
+                        <button class="btn btn-accent btn-sm" onclick="addQueryCondition()">+ إضافة شرط</button>
+                    </div>
+                    <div id="qConditionsContainer"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>نتائج الاستعلام</h3>
+                </div>
+                <div class="table-wrap"><table id="tbl-query-results"></table></div>
+            </div>
+        </section>
+
+        <section id="v-audit" class="view-sec">
+            <div class="card">
+                <div class="card-header">
+                    <h3>سجل التدقيق والمراقبة</h3>
+                    <div class="header-controls">
+                        <input type="month" id="auditMonthFilter" class="month-input" onchange="renderAuditTables()">
+                        <button class="btn btn-success btn-sm" onclick="exportAuditMonthExcel()">تصدير إكسل للشهر</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table id="tbl-audit"></table></div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="appModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h4 id="modalTitle">نموذج البيانات</h4>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div id="modalAlert" class="modal-alert"></div>
+            <div id="modalBodyContent"></div>
+        </div>
+        <div class="modal-foot">
+            <button class="btn btn-primary" id="modalSaveBtn">حفظ البيانات</button>
+            <button class="btn btn-warn" onclick="closeModal()">إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="alert">
+    <span id="toastText"></span>
+    <button class="toast-close" onclick="hideToast()" title="إغلاق التنبيه">&times;</button>
+</div>
+
+<script>
+let STATE = {
+    facilities: [], prisons: [], wings: [], cells: [],
+    inmates: [], officers: [], visitors: [], cases: [],
+    inmate_cases: [], conflicts: [], visits: [], assignments: [],
+    audit_logs: [], query_schema: { entities: [] }
+};
+
+const AR_LABELS = {
+    status: { Active: 'نشط', Released: 'مُفرج عنه', Transferred: 'منقول', Deceased: 'متوفى' },
+    cellStatus: { Available: 'متاحة', Full: 'ممتلئة', Maintenance: 'تحت الصيانة' },
+    cellType: { Shared: 'مشتركة', Solitary: 'انفرادية' },
+    securityClass: { Supermax: 'شديدة الحراسة', High: 'حراسة عالية', Medium: 'حراسة متوسطة', Low: 'حراسة مخففة' },
+    specialization: { Criminal: 'جنائي عام', High_Security: 'شديد الخطورة', Medical: 'طبي وعلاجي', Juvenile: 'أحداث وتأهيل' },
+    shift: { Morning: 'صباحية', Evening: 'مسائية', Night: 'ليلية' },
+    clearance: { Cleared: 'مصرّح له', Pending: 'قيد المراجعة', Blacklisted: 'محظور أمنياً' },
+    visitStatus: { Approved: 'معتمدة', Completed: 'مكتملة', Rejected: 'مرفوضة', Cancelled: 'ملغاة' },
+    severity: { Critical: 'حرجة جداً', High: 'عالية', Medium: 'متوسطة', Low: 'منخفضة' },
+    opType: { INSERT: 'إضافة', UPDATE: 'تعديل', DELETE: 'حذف', CHECKOUT: 'إنهاء إقامة', STATUS_CHANGE: 'تغيير حالة' },
+    personType: { I: 'نزيل (I)', O: 'ضابط (O)', V: 'زائر (V)' },
+    gender: { Male: 'ذكر', Female: 'أنثى' }
+};
+
+const SELECT_LOOKUP_DICTS = [
+    AR_LABELS.shift, AR_LABELS.visitStatus, AR_LABELS.clearance, AR_LABELS.status,
+    AR_LABELS.cellType, AR_LABELS.cellStatus, AR_LABELS.securityClass, AR_LABELS.specialization,
+    AR_LABELS.severity, AR_LABELS.opType, AR_LABELS.personType, AR_LABELS.gender
+];
+
+const DEFAULT_QUERY_COLS = ['person_full_name', 'inmate_code', 'inmate_current_status'];
+let _filterRafId = null;
+
+function escapeHtml(val) {
+    if (val === null || val === undefined) return '';
+    return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function tr(dict, val) {
+    return (AR_LABELS[dict] && AR_LABELS[dict][val]) ? AR_LABELS[dict][val] : (val || '—');
+}
+
+function getEffectiveCellStatus(cell) {
+    if (!cell) return 'Available';
+    if (cell.cell_status === 'Maintenance') return 'Maintenance';
+    if (Number(cell.current_occupancy || 0) >= Number(cell.max_capacity || 0)) return 'Full';
+    return cell.cell_status || 'Available';
+}
+
+function nextIdFromList(values, fallback) {
+    const cleanList = (values || []).map(v => String(v || '').trim()).filter(Boolean);
+    if (!cleanList.length) return fallback;
+
+    let best = null;
+    for (const raw of cleanList) {
+        const match = raw.match(/^(.*?)(\d+)([^\d]*)$/);
+        if (match) {
+            const prefix = match[1];
+            const digits = match[2];
+            const suffix = match[3];
+            const numVal = BigInt(digits);
+            if (!best || numVal > best.numVal) {
+                best = { prefix, digits, suffix, numVal };
+            }
+        }
+    }
+
+    if (!best) return fallback;
+    const nextNumStr = String(best.numVal + 1n).padStart(best.digits.length, '0');
+    return `${best.prefix}${nextNumStr}${best.suffix}`;
+}
+
+function nextNationalId(category) {
+    const allNids = [
+        ...STATE.inmates.map(x => x.national_id),
+        ...STATE.officers.map(x => x.national_id),
+        ...STATE.visitors.map(x => x.national_id)
+    ].map(s => String(s || '').trim()).filter(s => /^\d{14}$/.test(s));
+
+    const catMap = {
+        inmate: STATE.inmates.map(x => x.national_id),
+        officer: STATE.officers.map(x => x.national_id),
+        visitor: STATE.visitors.map(x => x.national_id)
+    };
+    const catNids = (catMap[category] || []).map(s => String(s || '').trim()).filter(s => /^\d+$/.test(s));
+    const pool = catNids.length ? catNids : allNids;
+    if (!pool.length) return '29901010100001';
+
+    let maxVal = BigInt(pool[0]);
+    let padLen = pool[0].length;
+    for (const item of pool) {
+        const val = BigInt(item);
+        if (val > maxVal) {
+            maxVal = val;
+            padLen = item.length;
+        }
+    }
+    return String(maxVal + 1n).padStart(padLen, '0');
+}
+
+function localizeDbError(rawMsg) {
+    if (!rawMsg) return 'تعذر إتمام العملية بسبب مخالفة قيود قاعدة البيانات.';
+    if (
+        rawMsg.includes('رفض التسكين') ||
+        rawMsg.includes('رفض تسجيل الزيارة') ||
+        rawMsg.includes('تجاوز السعة') ||
+        rawMsg.includes('تقليل سعة السجن') ||
+        rawMsg.includes('سجل التدقيق')
+    ) {
+        return rawMsg;
+    }
+    const m = rawMsg.toLowerCase();
+
+    if (m.includes('current_occupancy')) {
+        return 'تم رصد دالة/تريجر قديم يشير إلى current_occupancy وجارٍ تنظيفه. اضغط حفظ مرة أخرى.';
+    }
+    if (m.includes('conflict')) {
+        return 'رفض التسكين: يوجد سجل خصومة أمنية نشط بين هذا النزيل وأحد النزلاء المقيمين في هذه الزنزانة.';
+    }
+    if (m.includes('capacity') || m.includes('full')) {
+        return 'رفض التسكين: الزنزانة المستهدفة ممتلئة بالكامل أو تجاوزت السعة القصوى المسموحة.';
+    }
+    if (m.includes('maintenance')) {
+        return 'رفض التسكين: هذه الزنزانة مغلقة حالياً لأعمال الصيانة ولا يمكن تسكين نزلاء بها.';
+    }
+    if (m.includes('already has an active cell assignment')) {
+        return 'رفض التسكين: النزيل مسكّن بالفعل في زنزانة أخرى.';
+    }
+    if (m.includes('cannot be placed in a cell') || m.includes('is not active')) {
+        return 'عملية مرفوضة: حالة النزيل ليست "نشط" (Active).';
+    }
+    if (m.includes('solitary')) {
+        return 'زيارة مرفوضة: النزيل مودع في زنزانة حبس انفرادي وممنوع من الزيارات العادية.';
+    }
+    if (m.includes('clearance status') || m.includes('must be cleared')) {
+        return 'زيارة مرفوضة: حالة التصريح الأمني للزائر ليست "مصرّح له".';
+    }
+    if (m.includes('immutable') || m.includes('audit_log')) {
+        return 'محاولة مرفوضة: سجل التدقيق محمي بالكامل ولا يمكن تعديله أو حذفه نهائياً.';
+    }
+    if (m.includes('person_national_id_check')) {
+        return 'خطأ في الرقم القومي: يجب أن يتكون الرقم القومي من 14 رقماً بالضبط.';
+    }
+    if (m.includes('person_date_of_birth_check')) {
+        return 'خطأ في تاريخ الميلاد: يجب أن يكون تاريخ الميلاد في الماضي.';
+    }
+    if (m.includes('chk_solitary_capacity')) {
+        return 'خطأ في السعة: الزنزانة الانفرادية يجب أن تكون سعتها 1 فقط، والمشتركة 2 فأكثر.';
+    }
+    if (m.includes('criminal_case_check')) {
+        return 'خطأ في التواريخ: يجب أن يكون تاريخ التنفيذ بعد تاريخ الحكم، وتاريخ الإفراج بعد تاريخ التنفيذ.';
+    }
+    if (m.includes('visit_log_duration_minutes_check')) {
+        return 'خطأ في مدة الزيارة: يجب أن تتراوح مدة الزيارة بين 10 و 120 دقيقة.';
+    }
+    if (m.includes('duplicate key') || m.includes('unique constraint')) {
+        return 'تكرار بيانات: الرقم القومي أو الكود أو رقم الشارة مسجل مسبقاً في النظام.';
+    }
+    if (m.includes('foreign key') || m.includes('violates foreign key')) {
+        return 'لا يمكن حذف أو تعديل هذا السجل لارتباطه بسجلات أخرى نشطة في النظام.';
+    }
+    return rawMsg;
+}
+
+let _lastToastText = '';
+let _repeatCount = 1;
+
+function hideToast() {
+    const t = document.getElementById('toast');
+    t.classList.remove('show');
+    _lastToastText = '';
+    _repeatCount = 1;
+}
+
+function showToast(msg, ok = true) {
+    const t = document.getElementById('toast');
+    const txt = document.getElementById('toastText');
+    const cleanMsg = ok ? msg : localizeDbError(msg);
+
+    t.classList.remove('show', 'ok', 'err');
+    void t.offsetWidth;
+
+    if (!ok && cleanMsg === _lastToastText) {
+        _repeatCount += 1;
+    } else {
+        _lastToastText = cleanMsg;
+        _repeatCount = 1;
+    }
+
+    const badgeRepeat = (!ok && _repeatCount > 1) ? ` (تكرر ${_repeatCount} مرات)` : '';
+    txt.textContent = (ok ? 'تم بنجاح: ' : 'تنبيه أمني: ') + cleanMsg + badgeRepeat;
+    t.classList.add('show', ok ? 'ok' : 'err');
+
+    const modal = document.getElementById('appModal');
+    const modalAlert = document.getElementById('modalAlert');
+    if (!ok && modal.classList.contains('open')) {
+        modalAlert.classList.remove('visible');
+        void modalAlert.offsetWidth;
+        modalAlert.textContent = 'تعذر الحفظ: ' + cleanMsg + badgeRepeat;
+        modalAlert.classList.add('visible');
+    }
+
+    clearTimeout(window._toastTimer);
+    if (ok) {
+        window._toastTimer = setTimeout(() => { hideToast(); }, 5000);
+    }
+}
+
+function switchView(id, el) {
+    document.querySelectorAll('.view-sec').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+    if (id === 'v-query' && !document.getElementById('qColumnsContainer').children.length) {
+        initQueryBuilder();
+    }
+}
+
+function closeModal() {
+    document.getElementById('appModal').classList.remove('open');
+    const modalAlert = document.getElementById('modalAlert');
+    modalAlert.classList.remove('visible');
+    modalAlert.textContent = '';
+}
+
+function setModalSaving(isSaving) {
+    const saveBtn = document.getElementById('modalSaveBtn');
+    if (!saveBtn) return;
+    saveBtn.disabled = isSaving;
+    saveBtn.textContent = isSaving ? 'جاري الحفظ...' : 'حفظ البيانات';
+}
+
+function openModal(title, html, onSave) {
+    const modalAlert = document.getElementById('modalAlert');
+    modalAlert.classList.remove('visible');
+    modalAlert.textContent = '';
+    setModalSaving(false);
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBodyContent').innerHTML = html;
+    document.getElementById('modalSaveBtn').onclick = async () => {
+        setModalSaving(true);
+        try {
+            await onSave();
+        } finally {
+            if (document.getElementById('appModal').classList.contains('open')) {
+                setModalSaving(false);
+            }
+        }
+    };
+    document.getElementById('appModal').classList.add('open');
+}
+
+function safeJsonAttr(obj) {
+    return JSON.stringify(obj).replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+}
+
+async function apiCall(url, method = 'GET', body = null, notifySuccess = true) {
+    try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (body) opts.body = JSON.stringify(body);
+        const res = await fetch(url, opts);
+        const data = await res.json().catch(() => ({ success: false, message: 'استجابة غير متوقعة من الخادم.' }));
+        if (!data.success) {
+            showToast(data.message || 'حدث خطأ غير متوقع', false);
+            return null;
+        }
+        if (method !== 'GET' && url !== '/api/query') {
+            if (notifySuccess) showToast(data.message, true);
+            closeModal();
+            await loadState(false);
+        }
+        return data;
+    } catch (err) {
+        showToast('تعذر الاتصال بالخادم: ' + err.message, false);
+        return null;
+    }
+}
+
+async function delItem(url, confirmMsg = 'سيتم حذف هذا السجل وجميع متعلقاته المرتبطة به نهائياً. هل أنت متأكد؟') {
+    if (!confirm(confirmMsg)) return;
+    await apiCall(url, 'DELETE');
+}
+
+async function loadState(notifyOnManualRefresh = false) {
+    const data = await apiCall('/api/state', 'GET', null, false);
+    if (!data) return;
+    STATE = data;
+    initAuditMonthInput();
+    renderAll();
+    if (STATE.query_schema?.entities?.length && !document.getElementById('qColumnsContainer').children.length) {
+        initQueryBuilder();
+    }
+    if (notifyOnManualRefresh) {
+        showToast('تم تحديث بيانات المنظومة بنجاح.', true);
+    }
+}
+
+function initAuditMonthInput() {
+    const inp = document.getElementById('auditMonthFilter');
+    if (inp && !inp.value) {
+        const now = new Date();
+        const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        inp.value = ym;
+    }
+}
+
+function renderAuditTables() {
+    const selectedMonth = document.getElementById('auditMonthFilter')?.value || '';
+    const filteredAudit = selectedMonth
+        ? STATE.audit_logs.filter(l => (l.month_key || l.action_timestamp.slice(0, 7)) === selectedMonth)
+        : STATE.audit_logs;
+
+    const renderAuditRow = l => `
+        <tr>
+            <td><strong>#${escapeHtml(l.log_id)}</strong></td>
+            <td>${escapeHtml(l.table_name)}</td>
+            <td><span class="badge b-warn">${escapeHtml(tr('opType', l.operation_type))}</span></td>
+            <td>${escapeHtml(l.record_id)}</td>
+            <td>${escapeHtml(l.action_details)}</td>
+            <td>${escapeHtml(l.action_timestamp)}</td>
+        </tr>`;
+    const auditHead = `<thead><tr><th>الرقم</th><th>الجدول</th><th>نوع العملية</th><th>معرّف السجل</th><th>التفاصيل</th><th>التوقيت</th></tr></thead>`;
+
+    document.getElementById('tbl-audit').innerHTML = auditHead + `<tbody>${
+        filteredAudit.length
+            ? filteredAudit.map(renderAuditRow).join('')
+            : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">لا توجد سجلات تدقيق في الشهر المحدد (${escapeHtml(selectedMonth)})</td></tr>`
+    }</tbody>`;
+    document.getElementById('tbl-dash-audit').innerHTML = auditHead + `<tbody>${STATE.audit_logs.slice(0, 6).map(renderAuditRow).join('')}</tbody>`;
+}
+
+function exportAuditMonthExcel() {
+    const now = new Date();
+    const defaultYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const ym = document.getElementById('auditMonthFilter')?.value || defaultYm;
+    window.location.href = `/api/audit/export?month=${encodeURIComponent(ym)}`;
+}
+
+function exportListExcel(listKey) {
+    window.location.href = `/api/export/${encodeURIComponent(listKey)}`;
+}
+
+function renderAll() {
+    const assignedCount = STATE.inmates.filter(i => !!i.cell_number).length;
+    const availCells = STATE.cells.filter(c => getEffectiveCellStatus(c) === 'Available').length;
+    const totalBeds = STATE.facilities.reduce((acc, f) => acc + (f.configured_cell_beds || 0), 0);
+    const occRate = totalBeds > 0 ? Math.round((assignedCount / totalBeds) * 100) : 0;
+
+    document.getElementById('kpiContainer').innerHTML = `
+        <div class="kpi-card"><div class="num">${STATE.prisons.length}</div><div class="lbl">المنشآت الإصلاحية</div></div>
+        <div class="kpi-card"><div class="num">${assignedCount} / ${STATE.inmates.length}</div><div class="lbl">النزلاء المسكّنون</div></div>
+        <div class="kpi-card"><div class="num">${occRate}%</div><div class="lbl">معدل الإشغال العام</div></div>
+        <div class="kpi-card"><div class="num">${availCells} / ${STATE.cells.length}</div><div class="lbl">الزنازين المتاحة</div></div>
+        <div class="kpi-card"><div class="num">${STATE.conflicts.length}</div><div class="lbl">الخصومات المسجلة</div></div>
+    `;
+
+    document.getElementById('tbl-facilities').innerHTML = `
+        <thead><tr><th>السجن</th><th>المدينة</th><th>التصنيف الأمني</th><th>العنابر</th><th>الزنازين</th><th>السعة المفعلة</th><th>النزلاء الحاليون</th><th>نسبة الإشغال</th></tr></thead>
+        <tbody>${STATE.facilities.map(f => `
+            <tr><td><strong>${escapeHtml(f.prison_name)}</strong></td><td>${escapeHtml(f.city)}</td><td><span class="badge b-info">${escapeHtml(tr('securityClass', f.security_class))}</span></td>
+            <td>${escapeHtml(f.total_wings)}</td><td>${escapeHtml(f.total_cells)}</td><td>${escapeHtml(f.configured_cell_beds)}</td><td>${escapeHtml(f.current_inmates)}</td>
+            <td><strong>${escapeHtml(f.occupancy_percentage)}%</strong></td></tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-inmates').innerHTML = `
+        <thead><tr><th>كود النزيل</th><th>الرقم القومي</th><th>الاسم الكامل</th><th>العمر</th><th>الخطورة</th><th>السجن والزنزانة</th><th>الهواتف</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.inmates.map(i => `
+            <tr>
+                <td><strong>${escapeHtml(i.inmate_code)}</strong></td><td>${escapeHtml(i.national_id)}</td><td>${escapeHtml(i.full_name)}</td><td>${escapeHtml(i.age)} سنة</td>
+                <td><span class="badge ${i.danger_level>=4?'b-danger':'b-warn'}">مستوى ${escapeHtml(i.danger_level)}</span></td>
+                <td>${i.cell_number ? `${escapeHtml(i.prison_name)} (${escapeHtml(i.wing_number)}/${escapeHtml(i.cell_number)})` : 'غير مسكّن'}</td>
+                <td>${escapeHtml(i.phones) || '—'}</td>
+                <td><span class="badge ${i.current_status==='Active'?'b-ok':'b-warn'}">${escapeHtml(tr('status', i.current_status))}</span></td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openInmateModal(${safeJsonAttr(i)})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/inmates/${encodeURIComponent(i.national_id)}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-prisons').innerHTML = `
+        <thead><tr><th>الرقم</th><th>اسم السجن</th><th>المدينة والحي</th><th>التصنيف الأمني</th><th>السعة</th><th>المأمور المسؤول</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.prisons.map(p => `
+            <tr>
+                <td>#${escapeHtml(p.prison_id)}</td><td><strong>${escapeHtml(p.prison_name)}</strong></td><td>${escapeHtml(p.city)} - ${escapeHtml(p.district)}</td>
+                <td><span class="badge b-info">${escapeHtml(tr('securityClass', p.security_class))}</span></td><td>${escapeHtml(p.total_capacity)}</td>
+                <td>${p.manager_name ? `${escapeHtml(p.manager_name)} (${escapeHtml(p.manager_badge)})` : 'غير معيّن'}</td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openPrisonModal(${safeJsonAttr(p)})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/prisons/${p.prison_id}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-wings').innerHTML = `
+        <thead><tr><th>السجن</th><th>رقم العنبر</th><th>اسم العنبر</th><th>التخصص</th><th>الطوابق</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.wings.map(w => `
+            <tr>
+                <td>${escapeHtml(w.prison_name)}</td><td><strong>${escapeHtml(w.wing_number)}</strong></td><td>${escapeHtml(w.wing_name)}</td>
+                <td><span class="badge b-info">${escapeHtml(tr('specialization', w.specialization))}</span></td><td>${escapeHtml(w.floor_count)}</td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openWingModal(${safeJsonAttr(w)})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/wings/${w.prison_id}/${encodeURIComponent(w.wing_number)}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-cells').innerHTML = `
+        <thead><tr><th>السجن</th><th>العنبر</th><th>الزنزانة</th><th>النوع</th><th>الإشغال / السعة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.cells.map(c => {
+            const effStatus = getEffectiveCellStatus(c);
+            return `
+            <tr>
+                <td>${escapeHtml(c.prison_name)}</td><td>${escapeHtml(c.wing_number)}</td><td><strong>${escapeHtml(c.cell_number)}</strong></td>
+                <td>${escapeHtml(tr('cellType', c.cell_type))}</td><td>${escapeHtml(c.current_occupancy)} / ${escapeHtml(c.max_capacity)}</td>
+                <td><span class="badge ${effStatus==='Available'?'b-ok':'b-danger'}">${escapeHtml(tr('cellStatus', effStatus))}</span></td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openCellModal(${safeJsonAttr({...c, cell_status: effStatus})})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/cells/${c.prison_id}/${encodeURIComponent(c.wing_number)}/${encodeURIComponent(c.cell_number)}')">حذف</button>
+                </td>
+            </tr>`;
+        }).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-assignments').innerHTML = `
+        <thead><tr><th>رقم الحركة</th><th>النزيل</th><th>حالة النزيل</th><th>السجن والزنزانة</th><th>تاريخ الدخول</th><th>تاريخ الخروج</th><th>السبب</th><th>إجراء</th></tr></thead>
+        <tbody>${STATE.assignments.map(a => `
+            <tr>
+                <td>#${escapeHtml(a.assignment_id)}</td>
+                <td><strong>${escapeHtml(a.inmate_code)}</strong> - ${escapeHtml(a.inmate_name)}</td>
+                <td><span class="badge ${a.inmate_status==='Active'?'b-ok':'b-warn'}">${escapeHtml(tr('status', a.inmate_status))}</span></td>
+                <td>${escapeHtml(a.prison_name)} (${escapeHtml(a.wing_number)}/${escapeHtml(a.cell_number)})</td>
+                <td>${escapeHtml(a.start_date)}</td>
+                <td>${a.end_date ? escapeHtml(a.end_date) : '<span class="badge b-ok">مقيم حالياً</span>'}</td>
+                <td>${escapeHtml(a.transfer_reason) || '—'}</td>
+                <td>${!a.end_date ? `<button class="btn btn-warn btn-sm" onclick="openCheckoutModal(${safeJsonAttr(a)})">إنهاء إقامة</button>` : 'مغلق'}</td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-conflicts').innerHTML = `
+        <thead><tr><th>النزيل الأول</th><th>النزيل الثاني</th><th>درجة الخطورة</th><th>السبب</th><th>التاريخ</th><th>حذف</th></tr></thead>
+        <tbody>${STATE.conflicts.map(cf => `
+            <tr>
+                <td>${escapeHtml(cf.inmate_a_code)} - ${escapeHtml(cf.inmate_a_name)}</td><td>${escapeHtml(cf.inmate_b_code)} - ${escapeHtml(cf.inmate_b_name)}</td>
+                <td><span class="badge b-danger">${escapeHtml(tr('severity', cf.severity))}</span></td><td>${escapeHtml(cf.conflict_reason)}</td><td>${escapeHtml(cf.reported_date)}</td>
+                <td><button class="btn btn-danger btn-sm" onclick="delItem('/api/conflicts/${encodeURIComponent(cf.inmate_a_nid)}/${encodeURIComponent(cf.inmate_b_nid)}')">حذف</button></td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-officers').innerHTML = `
+        <thead><tr><th>رقم الشارة</th><th>الرتبة</th><th>الاسم</th><th>الرقم القومي</th><th>السجن</th><th>الوردية</th><th>الراتب</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.officers.map(o => `
+            <tr>
+                <td><strong>${escapeHtml(o.badge_number)}</strong></td><td>${escapeHtml(o.military_rank)}</td><td>${escapeHtml(o.full_name)}</td><td>${escapeHtml(o.national_id)}</td>
+                <td>${escapeHtml(o.prison_name)}</td><td>${escapeHtml(tr('shift', o.shift))}</td><td>${escapeHtml(o.salary)} ج.م</td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openOfficerModal(${safeJsonAttr(o)})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/officers/${encodeURIComponent(o.national_id)}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-visitors').innerHTML = `
+        <thead><tr><th>الرقم القومي</th><th>الاسم</th><th>حالة التصريح الأمني</th><th>آخر فحص</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.visitors.map(v => `
+            <tr>
+                <td>${escapeHtml(v.national_id)}</td><td><strong>${escapeHtml(v.full_name)}</strong></td>
+                <td><span class="badge ${v.clearance_status==='Cleared'?'b-ok':(v.clearance_status==='Blacklisted'?'b-danger':'b-warn')}">${escapeHtml(tr('clearance', v.clearance_status))}</span></td>
+                <td>${escapeHtml(v.last_check_date) || '—'}</td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openVisitorModal(${safeJsonAttr(v)})">تعديل التصريح</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/visitors/${encodeURIComponent(v.national_id)}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-visits').innerHTML = `
+        <thead><tr><th>الرقم</th><th>التاريخ والوقت</th><th>الزائر</th><th>النزيل</th><th>الضابط المشرف</th><th>صلة القرابة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.visits.map(vs => `
+            <tr>
+                <td>#${escapeHtml(vs.visit_id)}</td><td>${escapeHtml(vs.visit_date)} (${escapeHtml(vs.start_time)})</td><td>${escapeHtml(vs.visitor_name)}</td>
+                <td>${escapeHtml(vs.inmate_code)} - ${escapeHtml(vs.inmate_name)}</td><td>${escapeHtml(vs.supervising_officer_name)}</td><td>${escapeHtml(vs.relation_to_inmate)}</td>
+                <td><span class="badge ${vs.visit_status==='Cancelled'||vs.visit_status==='Rejected'?'b-danger':'b-ok'}">${escapeHtml(tr('visitStatus', vs.visit_status))}</span></td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openVisitModal(${safeJsonAttr(vs)})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/visits/${vs.visit_id}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-cases').innerHTML = `
+        <thead><tr><th>رقم القضية</th><th>التهمة</th><th>المحكمة</th><th>تاريخ الحكم</th><th>المدة (شهور)</th><th>الإفراج المتوقع</th><th>إجراءات</th></tr></thead>
+        <tbody>${STATE.cases.map(cs => `
+            <tr>
+                <td><strong>${escapeHtml(cs.case_number)}</strong></td><td>${escapeHtml(cs.crime_type)}</td><td>${escapeHtml(cs.court_name)}</td>
+                <td>${escapeHtml(cs.verdict_date)}</td><td>${escapeHtml(cs.sentence_months)}</td><td>${escapeHtml(cs.expected_release)}</td>
+                <td>
+                    <button class="btn btn-warn btn-sm" onclick="openCaseModal(${safeJsonAttr(cs)})">تعديل</button>
+                    <button class="btn btn-danger btn-sm" onclick="delItem('/api/cases/${encodeURIComponent(cs.case_number)}')">حذف</button>
+                </td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    document.getElementById('tbl-inmate-cases').innerHTML = `
+        <thead><tr><th>رقم القضية</th><th>الجريمة</th><th>النزيل</th><th>الدور في الجريمة</th><th>فك الارتباط</th></tr></thead>
+        <tbody>${STATE.inmate_cases.map(ic => `
+            <tr>
+                <td><strong>${escapeHtml(ic.case_number)}</strong></td><td>${escapeHtml(ic.crime_type)}</td>
+                <td>${escapeHtml(ic.inmate_code)} - ${escapeHtml(ic.inmate_name)}</td><td><span class="badge b-info">${escapeHtml(ic.role_in_crime)}</span></td>
+                <td><button class="btn btn-danger btn-sm" onclick="delItem('/api/inmate-cases/${encodeURIComponent(ic.inmate_nid)}/${encodeURIComponent(ic.case_number)}')">حذف الربط</button></td>
+            </tr>`).join('')}
+        </tbody>`;
+
+    renderAuditTables();
+    if (document.getElementById('searchInput')?.value) {
+        filterTables();
+    }
+}
+
+// ============================================================================
+// دوال مشتركة لحقول الأشخاص في النماذج المنبثقة
+// ============================================================================
+function buildPersonFormFields(prefix, item, defaultNid, isEdit, defaults = {}) {
+    const midDefault = defaults.middleName || 'محمد';
+    const dobDefault = defaults.dob || '1990-01-01';
+    const strDefault = defaults.street || '10 شارع التحرير';
+    const dstDefault = defaults.district || 'وسط البلد';
+    const ctyDefault = defaults.city || 'القاهرة';
+
+    return `
+        <div class="form-group"><label>الرقم القومي (14 رقم - تلقائي)</label><input id="${prefix}_nid" value="${escapeHtml(defaultNid)}" ${isEdit?'disabled':''}></div>
+        <div class="form-group"><label>الاسم الأول</label><input id="${prefix}_fn" value="${escapeHtml(item?.first_name||'')}"></div>
+        <div class="form-group"><label>الاسم الأوسط</label><input id="${prefix}_mn" value="${escapeHtml(item?.middle_name||midDefault)}"></div>
+        <div class="form-group"><label>الاسم الأخير</label><input id="${prefix}_ln" value="${escapeHtml(item?.last_name||'')}"></div>
+        <div class="form-group"><label>تاريخ الميلاد</label><input type="date" id="${prefix}_dob" value="${escapeHtml(item?.date_of_birth||dobDefault)}"></div>
+        <div class="form-group"><label>النوع</label><select id="${prefix}_gen"><option value="Male" ${item?.gender==='Male'?'selected':''}>ذكر</option><option value="Female" ${item?.gender==='Female'?'selected':''}>أنثى</option></select></div>
+        <div class="form-group"><label>الشارع</label><input id="${prefix}_str" value="${escapeHtml(item?.street||strDefault)}"></div>
+        <div class="form-group"><label>الحي / المركز</label><input id="${prefix}_dst" value="${escapeHtml(item?.district||dstDefault)}"></div>
+        <div class="form-group"><label>المدينة / المحافظة</label><input id="${prefix}_cty" value="${escapeHtml(item?.city||ctyDefault)}"></div>
+    `;
+}
+
+function collectPersonFormValues(prefix, extra = {}) {
+    return {
+        national_id: document.getElementById(`${prefix}_nid`).value,
+        first_name: document.getElementById(`${prefix}_fn`).value,
+        middle_name: document.getElementById(`${prefix}_mn`).value,
+        last_name: document.getElementById(`${prefix}_ln`).value,
+        date_of_birth: document.getElementById(`${prefix}_dob`).value,
+        gender: document.getElementById(`${prefix}_gen`).value,
+        street: document.getElementById(`${prefix}_str`).value,
+        district: document.getElementById(`${prefix}_dst`).value,
+        city: document.getElementById(`${prefix}_cty`).value,
+        ...extra
+    };
+}
+
+// ============================================================================
+// منطق صفحة الاستعلام المتقدم
+// ============================================================================
+function getAllQueryFields() {
+    const groups = STATE.query_schema?.entities || [];
+    const list = [];
+    for (const grp of groups) {
+        for (const col of (grp.columns || [])) {
+            list.push({ ...col, entityLabel: grp.label });
+        }
+    }
+    return list;
+}
+
+function initQueryBuilder() {
+    const groups = STATE.query_schema?.entities || [];
+    if (!groups.length) return;
+    renderQueryColumns(DEFAULT_QUERY_COLS);
+    document.getElementById('qConditionsContainer').innerHTML = '';
+    addQueryCondition({ field: 'inmate_current_status', op: '=', value: 'Active' });
+}
+
+function renderQueryColumns(selectedKeys = DEFAULT_QUERY_COLS) {
+    const groups = STATE.query_schema?.entities || [];
+    const container = document.getElementById('qColumnsContainer');
+    if (!container) return;
+
+    container.innerHTML = groups.map(grp => {
+        const cols = grp.columns || [];
+        const grpId = 'grp_' + grp.entity;
+        return `
+            <div class="entity-cols-group" id="${grpId}">
+                <div class="entity-cols-title">
+                    <span>${escapeHtml(grp.label)}</span>
+                    <span style="display:inline-flex;gap:0.35rem">
+                        <button type="button" class="btn btn-accent btn-sm" style="padding:0.2rem 0.55rem;font-size:0.74rem" onclick="toggleEntityColumns('${grpId}', true)">تحديد الكل</button>
+                        <button type="button" class="btn btn-warn btn-sm" style="padding:0.2rem 0.55rem;font-size:0.74rem" onclick="toggleEntityColumns('${grpId}', false)">إلغاء</button>
+                    </span>
+                </div>
+                <div class="cols-grid">
+                    ${cols.map(c => {
+                        const checked = Array.isArray(selectedKeys) ? selectedKeys.includes(c.key) : false;
+                        return `<label class="col-check"><input type="checkbox" class="q-col-cb" value="${escapeHtml(c.key)}" ${checked ? 'checked' : ''}>${escapeHtml(c.label)}</label>`;
+                    }).join('')}
+                </div>
+            </div>`;
+    }).join('');
+}
+
+function toggleEntityColumns(grpId, state) {
+    document.querySelectorAll(`#${grpId} .q-col-cb`).forEach(cb => {
+        cb.checked = state;
+    });
+}
+
+function toggleAllQueryColumns(state) {
+    document.querySelectorAll('#qColumnsContainer .q-col-cb').forEach(cb => {
+        cb.checked = state;
+    });
+}
+
+function getOpsForFieldType(fType) {
+    if (fType === 'number') {
+        return [
+            { op: '>', label: 'أكبر من (>)' },
+            { op: '>=', label: 'أكبر من أو يساوي (>=)' },
+            { op: '<', label: 'أصغر من (<)' },
+            { op: '<=', label: 'أصغر من أو يساوي (<=)' },
+            { op: '=', label: 'يساوي (=)' },
+            { op: '!=', label: 'لا يساوي (!=)' },
+            { op: 'between', label: 'بين قيمتين' },
+            { op: 'is_null', label: 'فارغ / غير محدد' },
+            { op: 'is_not_null', label: 'غير فارغ' }
+        ];
+    }
+    if (fType === 'date') {
+        return [
+            { op: '>=', label: 'من تاريخ أو بعده' },
+            { op: '<=', label: 'حتى تاريخ أو قبله' },
+            { op: '=', label: 'يساوي تاريخ' },
+            { op: '!=', label: 'لا يساوي تاريخ' },
+            { op: 'between', label: 'بين تاريخين' },
+            { op: 'is_null', label: 'فارغ / غير محدد' },
+            { op: 'is_not_null', label: 'غير فارغ' }
+        ];
+    }
+    if (fType === 'time') {
+        return [
+            { op: '>=', label: 'من وقت أو بعده' },
+            { op: '<=', label: 'حتى وقت أو قبله' },
+            { op: '=', label: 'يساوي وقت' },
+            { op: 'between', label: 'بين وقتين' }
+        ];
+    }
+    if (fType === 'select') {
+        return [
+            { op: '=', label: 'يساوي' },
+            { op: '!=', label: 'لا يساوي' }
+        ];
+    }
+    return [
+        { op: 'contains', label: 'يحتوي على' },
+        { op: 'exact', label: 'يساوي بالضبط' },
+        { op: 'not_contains', label: 'لا يحتوي على' },
+        { op: 'starts_with', label: 'يبدأ بـ' },
+        { op: 'ends_with', label: 'ينتهي بـ' },
+        { op: 'is_null', label: 'فارغ / غير محدد' },
+        { op: 'is_not_null', label: 'غير فارغ' }
+    ];
+}
+
+function formatSelectOptionLabel(val) {
+    for (const dict of SELECT_LOOKUP_DICTS) {
+        if (dict[val]) return dict[val];
+    }
+    return val;
+}
+
+function addQueryCondition(presetRow = null) {
+    const fields = getAllQueryFields();
+    if (!fields.length) return;
+
+    const container = document.getElementById('qConditionsContainer');
+    const rowId = 'qrow_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    const chosenFieldKey = presetRow?.field || fields[0].key;
+    const fObj = fields.find(f => f.key === chosenFieldKey) || fields[0];
+    const ops = getOpsForFieldType(fObj.type);
+    const chosenOp = presetRow?.op || ops[0].op;
+
+    const rowEl = document.createElement('div');
+    rowEl.className = 'query-row';
+    rowEl.id = rowId;
+
+    rowEl.innerHTML = `
+        <select class="query-select q-field" onchange="refreshConditionRow('${rowId}')">
+            ${fields.map(f => `<option value="${escapeHtml(f.key)}" ${f.key === fObj.key ? 'selected' : ''}>${escapeHtml(f.label)} — ${escapeHtml(f.entityLabel.split(' (')[0])}</option>`).join('')}
+        </select>
+        <select class="query-select q-op" onchange="refreshConditionValueInputs('${rowId}')">
+            ${ops.map(o => `<option value="${escapeHtml(o.op)}" ${o.op === chosenOp ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+        </select>
+        <div class="q-val1-wrap"></div>
+        <div class="q-val2-wrap"></div>
+        <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('${rowId}').remove()">حذف</button>
+    `;
+
+    container.appendChild(rowEl);
+    refreshConditionValueInputs(rowId, presetRow?.value ?? '', presetRow?.value_to ?? '');
+}
+
+function refreshConditionRow(rowId) {
+    const rowEl = document.getElementById(rowId);
+    if (!rowEl) return;
+    const fields = getAllQueryFields();
+    const fKey = rowEl.querySelector('.q-field').value;
+    const fObj = fields.find(f => f.key === fKey) || fields[0];
+    const ops = getOpsForFieldType(fObj.type);
+    const opSel = rowEl.querySelector('.q-op');
+    opSel.innerHTML = ops.map(o => `<option value="${escapeHtml(o.op)}">${escapeHtml(o.label)}</option>`).join('');
+    refreshConditionValueInputs(rowId, '', '');
+}
+
+function refreshConditionValueInputs(rowId, v1 = '', v2 = '') {
+    const rowEl = document.getElementById(rowId);
+    if (!rowEl) return;
+    const fields = getAllQueryFields();
+    const fKey = rowEl.querySelector('.q-field').value;
+    const fObj = fields.find(f => f.key === fKey) || fields[0];
+    const op = rowEl.querySelector('.q-op').value;
+    const w1 = rowEl.querySelector('.q-val1-wrap');
+    const w2 = rowEl.querySelector('.q-val2-wrap');
+
+    w2.innerHTML = '';
+
+    if (op === 'is_null' || op === 'is_not_null') {
+        w1.innerHTML = `<span style="color:var(--text-muted);font-size:0.82rem">لا يحتاج قيمة</span>`;
+        return;
+    }
+
+    if (fObj.type === 'select') {
+        const opts = fObj.options || [];
+        w1.innerHTML = `<select class="query-select q-val1" style="width:100%">
+            ${opts.map(opt => `<option value="${escapeHtml(opt)}" ${opt === v1 ? 'selected' : ''}>${escapeHtml(formatSelectOptionLabel(opt))}</option>`).join('')}
+        </select>`;
+        return;
+    }
+
+    const inputType = fObj.type === 'number'
+        ? 'number'
+        : (fObj.type === 'date' ? 'date' : (fObj.type === 'time' ? 'time' : 'text'));
+    const ph = fObj.type === 'number' ? 'أدخل الرقم...' : (fObj.type === 'text' ? 'أدخل قيمة البحث...' : '');
+    w1.innerHTML = `<input type="${inputType}" step="any" class="query-input q-val1" style="width:100%" placeholder="${ph}" value="${escapeHtml(v1)}">`;
+
+    if (op === 'between') {
+        w2.innerHTML = `<input type="${inputType}" step="any" class="query-input q-val2" style="width:100%" placeholder="إلى..." value="${escapeHtml(v2)}">`;
+    }
+}
+
+function collectQueryPayload() {
+    const match_mode = document.getElementById('qMatchMode').value;
+    const limit = Number(document.getElementById('qLimit').value || 250);
+    const columns = Array.from(document.querySelectorAll('#qColumnsContainer .q-col-cb:checked')).map(cb => cb.value);
+    const filters = [];
+
+    document.querySelectorAll('#qConditionsContainer .query-row').forEach(row => {
+        const field = row.querySelector('.q-field')?.value;
+        const op = row.querySelector('.q-op')?.value;
+        const val1El = row.querySelector('.q-val1');
+        const val2El = row.querySelector('.q-val2');
+        filters.push({
+            field,
+            op,
+            value: val1El ? val1El.value : '',
+            value_to: val2El ? val2El.value : ''
+        });
+    });
+
+    return { match_mode, limit, columns, filters };
+}
+
+async function executeAdvancedQuery() {
+    const payload = collectQueryPayload();
+    if (!payload.columns.length) {
+        showToast('اختر عموداً واحداً على الأقل لعرض النتيجة.', false);
+        return;
+    }
+
+    const tbl = document.getElementById('tbl-query-results');
+    tbl.innerHTML = `<tbody><tr><td style="text-align:center;color:var(--primary-bright);padding:1.5rem">جاري تنفيذ الاستعلام...</td></tr></tbody>`;
+
+    const res = await apiCall('/api/query', 'POST', payload, false);
+    if (!res) {
+        tbl.innerHTML = '';
+        return;
+    }
+
+    const cols = res.columns || [];
+    const rows = res.rows || [];
+    document.getElementById('queryResultCount').textContent = `${res.count} صف × ${cols.length} عمود`;
+
+    if (!cols.length || !rows.length) {
+        tbl.innerHTML = `<tbody><tr><td style="text-align:center;color:var(--text-muted);padding:1.5rem">لا توجد نتائج مطابقة للشروط المحددة.</td></tr></tbody>`;
+        return;
+    }
+
+    const thead = `<thead><tr>${cols.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${rows.map(r => `
+        <tr>${cols.map(c => `<td>${r[c] !== null && r[c] !== undefined && r[c] !== '' ? escapeHtml(r[c]) : '—'}</td>`).join('')}</tr>
+    `).join('')}</tbody>`;
+    tbl.innerHTML = thead + tbody;
+}
+
+async function exportQueryResults() {
+    const payload = collectQueryPayload();
+    if (!payload.columns.length) {
+        showToast('اختر عموداً واحداً على الأقل للتصدير.', false);
+        return;
+    }
+    try {
+        const res = await fetch('/api/query/export', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            showToast(errData.message || 'تعذر تصدير نتائج الاستعلام.', false);
+            return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'advanced_query_results.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير نتائج الاستعلام إلى ملف Excel بنجاح.', true);
+    } catch (e) {
+        showToast('خطأ أثناء التصدير: ' + e.message, false);
+    }
+}
+
+function resetQueryBuilder() {
+    document.getElementById('qMatchMode').value = 'ALL';
+    renderQueryColumns(DEFAULT_QUERY_COLS);
+    document.getElementById('qConditionsContainer').innerHTML = '';
+    addQueryCondition();
+    document.getElementById('queryResultCount').textContent = '0 صف × 0 عمود';
+    document.getElementById('tbl-query-results').innerHTML = '';
+}
+
+function hasConflictWithCellOccupants(inmateNid, pid, wnum, cnum) {
+    const cleanNid = String(inmateNid || '').trim();
+    const occupants = STATE.inmates.filter(
+        i => String(i.prison_id) === String(pid)
+          && String(i.wing_number) === String(wnum)
+          && String(i.cell_number) === String(cnum)
+          && String(i.national_id).trim() !== cleanNid
+    );
+
+    for (const occ of occupants) {
+        const occNid = String(occ.national_id || '').trim();
+        const cf = STATE.conflicts.find(c => {
+            const a = String(c.inmate_a_nid || '').trim();
+            const b = String(c.inmate_b_nid || '').trim();
+            return (a === cleanNid && b === occNid) || (b === cleanNid && a === occNid);
+        });
+        if (cf) {
+            return `رفض التسكين: توجد خصومة أمنية (${tr('severity', cf.severity)}) بين النزيل والمقيم الحالي (${occ.inmate_code} - ${occ.full_name}) بسبب: ${cf.conflict_reason}.`;
+        }
+    }
+    return null;
+}
+
+// ============================================================================
+// النوافذ المنبثقة
+// ============================================================================
+function openInmateModal(item = null) {
+    const isEdit = !!item;
+    const defaultNid = isEdit ? item.national_id : nextNationalId('inmate');
+    const defaultCode = isEdit ? item.inmate_code : nextIdFromList(STATE.inmates.map(x => x.inmate_code), 'INM-2026-001');
+
+    openModal(isEdit ? 'تعديل ملف النزيل' : 'إضافة نزيل جديد', `
+        <div class="form-grid">
+            ${buildPersonFormFields('f', item, defaultNid, isEdit, { dob: '1995-01-01' })}
+            <div class="form-group"><label>كود النزيل (تلقائي)</label><input id="f_code" value="${escapeHtml(defaultCode)}"></div>
+            <div class="form-group"><label>درجة الخطورة (1 إلى 5)</label><input type="number" min="1" max="5" id="f_dng" value="${escapeHtml(item?.danger_level||2)}"></div>
+            <div class="form-group"><label>فصيلة الدم</label><select id="f_bld">${['O+','O-','A+','A-','B+','B-','AB+','AB-'].map(b=>`<option ${item?.blood_type===b?'selected':''}>${b}</option>`).join('')}</select></div>
+            <div class="form-group"><label>حالة النزيل</label><select id="f_st">${['Active','Released','Transferred','Deceased'].map(s=>`<option value="${s}" ${item?.current_status===s?'selected':''}>${tr('status', s)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>أرقام الهواتف (مفصولة بفاصلة)</label><input id="f_ph" value="${escapeHtml(item?.phones||'')}"></div>
+            <div class="form-group" style="grid-column:1/-1"><label>ملاحظات طبية</label><input id="f_med" value="${escapeHtml(item?.medical_notes||'')}"></div>
+        </div>
+    `, () => {
+        const body = collectPersonFormValues('f', {
+            inmate_code: document.getElementById('f_code').value,
+            danger_level: document.getElementById('f_dng').value,
+            blood_type: document.getElementById('f_bld').value,
+            current_status: document.getElementById('f_st').value,
+            phones: document.getElementById('f_ph').value,
+            medical_notes: document.getElementById('f_med').value
+        });
+        return apiCall(isEdit ? `/api/inmates/${encodeURIComponent(item.national_id)}` : '/api/inmates', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function openPrisonModal(item = null) {
+    const isEdit = !!item;
+    const offOpts = `<option value="">-- بدون مأمور معيّن --</option>` + STATE.officers.map(o => `<option value="${escapeHtml(o.national_id)}" ${item?.manager_nid===o.national_id?'selected':''}>${escapeHtml(o.badge_number)} - ${escapeHtml(o.full_name)}</option>`).join('');
+    openModal(isEdit ? 'تعديل بيانات السجن' : 'إضافة سجن جديد', `
+        <div class="form-grid">
+            <div class="form-group"><label>اسم السجن</label><input id="p_name" value="${escapeHtml(item?.prison_name||'')}"></div>
+            <div class="form-group"><label>تصنيف الحراسة</label><select id="p_cls">${['Supermax','High','Medium','Low'].map(c=>`<option value="${c}" ${item?.security_class===c?'selected':''}>${tr('securityClass', c)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>السعة الاستيعابية</label><input type="number" id="p_cap" value="${escapeHtml(item?.total_capacity||500)}"></div>
+            <div class="form-group"><label>الشارع</label><input id="p_str" value="${escapeHtml(item?.street||'طريق السجن العمومي')}"></div>
+            <div class="form-group"><label>الحي</label><input id="p_dst" value="${escapeHtml(item?.district||'المنطقة المركزية')}"></div>
+            <div class="form-group"><label>المدينة</label><input id="p_cty" value="${escapeHtml(item?.city||'القاهرة')}"></div>
+            <div class="form-group"><label>الرمز البريدي</label><input id="p_zip" value="${escapeHtml(item?.postal_code||'')}"></div>
+            <div class="form-group"><label>مأمور السجن المسؤول</label><select id="p_mgr">${offOpts}</select></div>
+            <div class="form-group"><label>تاريخ تكليف المأمور</label><input type="date" id="p_adt" value="${escapeHtml(item?.assigned_date||'2026-01-01')}"></div>
+        </div>
+    `, () => {
+        const newCap = Number(document.getElementById('p_cap').value);
+        if (isEdit) {
+            const currentCellsSum = STATE.cells
+                .filter(c => Number(c.prison_id) === Number(item.prison_id))
+                .reduce((acc, c) => acc + Number(c.max_capacity || 0), 0);
+            if (newCap < currentCellsSum) {
+                showToast(`لا يمكن تقليل سعة السجن إلى (${newCap}) لأن مجموع سعات زنازينه الحالية يساوي (${currentCellsSum}).`, false);
+                return;
+            }
+        }
+        const body = {
+            prison_name: document.getElementById('p_name').value,
+            security_class: document.getElementById('p_cls').value,
+            total_capacity: newCap,
+            street: document.getElementById('p_str').value,
+            district: document.getElementById('p_dst').value,
+            city: document.getElementById('p_cty').value,
+            postal_code: document.getElementById('p_zip').value,
+            manager_nid: document.getElementById('p_mgr').value,
+            assigned_date: document.getElementById('p_adt').value
+        };
+        return apiCall(isEdit ? `/api/prisons/${item.prison_id}` : '/api/prisons', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function getNextWingNumberForPrison(pid) {
+    const samePrisonWings = STATE.wings
+        .filter(w => Number(w.prison_id) === Number(pid))
+        .map(w => w.wing_number);
+    return nextIdFromList(samePrisonWings, 'W-01');
+}
+
+function openWingModal(item = null) {
+    const isEdit = !!item;
+    const defaultPid = isEdit ? item.prison_id : (STATE.prisons[0]?.prison_id || 1);
+    const defaultWingNum = isEdit ? item.wing_number : getNextWingNumberForPrison(defaultPid);
+    const prOpts = STATE.prisons.map(p => `<option value="${p.prison_id}" ${Number(defaultPid)===Number(p.prison_id)?'selected':''}>${escapeHtml(p.prison_name)}</option>`).join('');
+
+    openModal(isEdit ? 'تعديل بيانات العنبر' : 'إضافة عنبر جديد', `
+        <div class="form-grid">
+            <div class="form-group"><label>السجن التابع له</label><select id="w_pid" ${isEdit?'disabled':''} onchange="document.getElementById('w_num').value = getNextWingNumberForPrison(this.value)">${prOpts}</select></div>
+            <div class="form-group"><label>رقم العنبر (تلقائي)</label><input id="w_num" value="${escapeHtml(defaultWingNum)}" ${isEdit?'disabled':''}></div>
+            <div class="form-group"><label>اسم العنبر</label><input id="w_name" value="${escapeHtml(item?.wing_name||'')}"></div>
+            <div class="form-group"><label>التخصص الأمني</label><select id="w_spc">${['Criminal','High_Security','Medical','Juvenile'].map(s=>`<option value="${s}" ${item?.specialization===s?'selected':''}>${tr('specialization', s)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>عدد الطوابق</label><input type="number" min="1" id="w_flr" value="${escapeHtml(item?.floor_count||2)}"></div>
+        </div>
+    `, () => {
+        const body = {
+            prison_id: document.getElementById('w_pid').value,
+            wing_number: document.getElementById('w_num').value,
+            wing_name: document.getElementById('w_name').value,
+            specialization: document.getElementById('w_spc').value,
+            floor_count: document.getElementById('w_flr').value
+        };
+        return apiCall(isEdit ? `/api/wings/${item.prison_id}/${encodeURIComponent(item.wing_number)}` : '/api/wings', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function getNextCellNumberForWing(pwVal) {
+    if (!pwVal) return 'C-101';
+    const [pid, wnum] = pwVal.split('|');
+    const sameWingCells = STATE.cells
+        .filter(c => Number(c.prison_id) === Number(pid) && String(c.wing_number) === String(wnum))
+        .map(c => c.cell_number);
+    return nextIdFromList(sameWingCells, 'C-101');
+}
+
+function openCellModal(item = null) {
+    const isEdit = !!item;
+    const defaultPw = isEdit
+        ? `${item.prison_id}|${item.wing_number}`
+        : (STATE.wings[0] ? `${STATE.wings[0].prison_id}|${STATE.wings[0].wing_number}` : '1|W-A');
+    const defaultCellNum = isEdit ? item.cell_number : getNextCellNumberForWing(defaultPw);
+    const wOpts = STATE.wings.map(w => `<option value="${w.prison_id}|${escapeHtml(w.wing_number)}" ${`${w.prison_id}|${w.wing_number}`===defaultPw?'selected':''}>${escapeHtml(w.prison_name)} - ${escapeHtml(w.wing_number)}</option>`).join('');
+
+    openModal(isEdit ? 'تعديل بيانات الزنزانة' : 'إضافة زنزانة جديدة', `
+        <div class="form-grid">
+            <div class="form-group"><label>السجن والعنبر</label><select id="c_pw" ${isEdit?'disabled':''} onchange="document.getElementById('c_num').value = getNextCellNumberForWing(this.value)">${wOpts}</select></div>
+            <div class="form-group"><label>رقم الزنزانة (تلقائي)</label><input id="c_num" value="${escapeHtml(defaultCellNum)}" ${isEdit?'disabled':''}></div>
+            <div class="form-group"><label>نوع الزنزانة</label><select id="c_typ" onchange="if(this.value==='Solitary')document.getElementById('c_cap').value=1"><option value="Shared" ${item?.cell_type==='Shared'?'selected':''}>مشتركة (سعة 2 فأكثر)</option><option value="Solitary" ${item?.cell_type==='Solitary'?'selected':''}>انفرادية (سعة 1 فقط)</option></select></div>
+            <div class="form-group"><label>السعة القصوى</label><input type="number" min="1" id="c_cap" value="${escapeHtml(item?.max_capacity||4)}"></div>
+            <div class="form-group"><label>حالة الزنزانة</label><select id="c_st">${['Available','Full','Maintenance'].map(s=>`<option value="${s}" ${item?.cell_status===s?'selected':''}>${tr('cellStatus', s)}</option>`).join('')}</select></div>
+        </div>
+    `, () => {
+        const [pid, wnum] = document.getElementById('c_pw').value.split('|');
+        const cnum = document.getElementById('c_num').value.trim();
+        const cTyp = document.getElementById('c_typ').value;
+        const newCap = Number(document.getElementById('c_cap').value);
+
+        if (cTyp === 'Solitary' && newCap !== 1) {
+            showToast('خطأ في السعة: الزنزانة الانفرادية يجب أن تكون سعتها 1 فقط.', false);
+            return;
+        }
+
+        const prisonObj = STATE.prisons.find(p => Number(p.prison_id) === Number(pid));
+        const otherCellsSum = STATE.cells
+            .filter(c => Number(c.prison_id) === Number(pid) && !(isEdit && c.wing_number === wnum && c.cell_number === cnum))
+            .reduce((acc, c) => acc + Number(c.max_capacity || 0), 0);
+
+        if (prisonObj && (otherCellsSum + newCap) > Number(prisonObj.total_capacity)) {
+            showToast(`تجاوز السعة: مجموع سعات زنازين السجن (${otherCellsSum + newCap}) سيتجاوز السعة الاستيعابية للسجن (${prisonObj.total_capacity}).`, false);
+            return;
+        }
+
+        const currentOcc = isEdit ? Number(item.current_occupancy || 0) : 0;
+        let chosenStatus = document.getElementById('c_st').value;
+        if (chosenStatus !== 'Maintenance' && currentOcc >= newCap) {
+            chosenStatus = 'Full';
+        }
+
+        const body = {
+            prison_id: pid, wing_number: wnum,
+            cell_number: cnum,
+            cell_type: cTyp,
+            max_capacity: newCap,
+            cell_status: chosenStatus
+        };
+        return apiCall(isEdit ? `/api/cells/${item.prison_id}/${encodeURIComponent(item.wing_number)}/${encodeURIComponent(item.cell_number)}` : '/api/cells', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function openAssignModal() {
+    const activeInmates = STATE.inmates.filter(i => i.current_status === 'Active');
+    const iOpts = activeInmates.map(i => `<option value="${escapeHtml(i.national_id)}">${escapeHtml(i.inmate_code)} - ${escapeHtml(i.full_name)} (${tr('status', i.current_status)})${i.cell_number ? ` [حالية: ${escapeHtml(i.wing_number)}/${escapeHtml(i.cell_number)}]` : ''}</option>`).join('');
+
+    const cOpts = STATE.cells.map(c => {
+        const effStatus = getEffectiveCellStatus(c);
+        const disabledAttr = (effStatus !== 'Available' || Number(c.current_occupancy) >= Number(c.max_capacity)) ? 'disabled' : '';
+        return `<option value="${c.prison_id}|${escapeHtml(c.wing_number)}|${escapeHtml(c.cell_number)}" ${disabledAttr}>${escapeHtml(c.prison_name)} | ${escapeHtml(c.wing_number)}/${escapeHtml(c.cell_number)} [${tr('cellType', c.cell_type)} - ${tr('cellStatus', effStatus)} - ${c.current_occupancy}/${c.max_capacity}]</option>`;
+    }).join('');
+
+    openModal('تسكين أو نقل نزيل في زنزانة', `
+        <div class="form-grid">
+            <div class="form-group"><label>النزيل (النشطون فقط)</label><select id="a_nid">${iOpts || '<option value="">لا يوجد نزلاء بحالة نشط</option>'}</select></div>
+            <div class="form-group"><label>الزنزانة المتاحة</label><select id="a_cell">${cOpts}</select></div>
+            <div class="form-group"><label>سبب التسكين أو النقل</label><input id="a_rsn" value="تسكين إداري"></div>
+            <div class="form-group"><label>إغلاق التسكين السابق تلقائياً</label><select id="a_cls"><option value="1" selected>نعم (إغلاق القديم تلقائياً)</option><option value="0">لا</option></select></div>
+        </div>
+    `, () => {
+        const nidVal = document.getElementById('a_nid').value;
+        const cellVal = document.getElementById('a_cell').value;
+        if (!nidVal) {
+            showToast('رفض التسكين: لا يوجد نزيل نشط محدد.', false);
+            return;
+        }
+        if (!cellVal) {
+            showToast('رفض التسكين: لا توجد زنزانة متاحة محددة.', false);
+            return;
+        }
+
+        const inmateObj = STATE.inmates.find(i => String(i.national_id).trim() === String(nidVal).trim());
+        if (inmateObj && inmateObj.current_status !== 'Active') {
+            showToast(`رفض التسكين: النزيل (${inmateObj.inmate_code}) حالته (${tr('status', inmateObj.current_status)}) ولا يُسمح بتسكينه.`, false);
+            return;
+        }
+
+        const [pid, wnum, cnum] = cellVal.split('|');
+        const targetCell = STATE.cells.find(
+            c => String(c.prison_id) === String(pid) && c.wing_number === wnum && c.cell_number === cnum
+        );
+
+        if (targetCell) {
+            const effStatus = getEffectiveCellStatus(targetCell);
+            if (effStatus === 'Maintenance') {
+                showToast('رفض التسكين: هذه الزنزانة تحت الصيانة ولا يمكن تسكين نزلاء بها.', false);
+                return;
+            }
+            if (effStatus === 'Full' || Number(targetCell.current_occupancy) >= Number(targetCell.max_capacity)) {
+                showToast('رفض التسكين: هذه الزنزانة ممتلئة بالكامل ولا توجد أسرة متاحة.', false);
+                return;
+            }
+        }
+
+        const conflictMsg = hasConflictWithCellOccupants(nidVal, pid, wnum, cnum);
+        if (conflictMsg) {
+            showToast(conflictMsg, false);
+            return;
+        }
+
+        return apiCall('/api/assignments', 'POST', {
+            inmate_nid: nidVal,
+            prison_id: pid, wing_number: wnum, cell_number: cnum,
+            transfer_reason: document.getElementById('a_rsn').value,
+            close_previous: document.getElementById('a_cls').value === '1'
+        });
+    });
+}
+
+function openCheckoutModal(assignmentObj) {
+    const aid = assignmentObj.assignment_id;
+    const code = assignmentObj.inmate_code;
+    const name = assignmentObj.inmate_name;
+    openModal(`إنهاء إقامة النزيل: ${code} - ${name}`, `
+        <div class="form-grid">
+            <div class="form-group"><label>حالة النزيل بعد إنهاء الإقامة</label>
+                <select id="co_st">
+                    <option value="Released">مُفرج عنه (Released)</option>
+                    <option value="Transferred">منقول (Transferred)</option>
+                    <option value="Active">نشط — جاهز لإعادة التسكين (Active)</option>
+                </select>
+            </div>
+            <div class="form-group"><label>سبب إنهاء الإقامة</label>
+                <input id="co_rsn" value="إفراج / إنهاء إقامة">
+            </div>
+        </div>
+    `, () => {
+        return apiCall(`/api/assignments/${aid}/checkout`, 'POST', {
+            new_inmate_status: document.getElementById('co_st').value,
+            checkout_reason: document.getElementById('co_rsn').value
+        });
+    });
+}
+
+function openConflictModal() {
+    const iOpts = STATE.inmates.map(i => `<option value="${escapeHtml(i.national_id)}">${escapeHtml(i.inmate_code)} - ${escapeHtml(i.full_name)}</option>`).join('');
+    openModal('تسجيل خصومة أمنية بين نزيلين', `
+        <div class="form-grid">
+            <div class="form-group"><label>النزيل الأول</label><select id="cf_a">${iOpts}</select></div>
+            <div class="form-group"><label>النزيل الثاني</label><select id="cf_b">${iOpts}</select></div>
+            <div class="form-group"><label>درجة الخطورة</label><select id="cf_sev">${['Critical','High','Medium','Low'].map(s=>`<option value="${s}">${tr('severity', s)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>سبب الخصومة</label><input id="cf_rsn" value="تهديد أمني / نزاع سابق"></div>
+        </div>
+    `, () => {
+        return apiCall('/api/conflicts', 'POST', {
+            inmate_a: document.getElementById('cf_a').value,
+            inmate_b: document.getElementById('cf_b').value,
+            severity: document.getElementById('cf_sev').value,
+            conflict_reason: document.getElementById('cf_rsn').value
+        });
+    });
+}
+
+function openOfficerModal(item = null) {
+    const isEdit = !!item;
+    const defaultNid = isEdit ? item.national_id : nextNationalId('officer');
+    const defaultBadge = isEdit ? item.badge_number : nextIdFromList(STATE.officers.map(x => x.badge_number), 'OFF-001');
+    const prOpts = STATE.prisons.map(p => `<option value="${p.prison_id}" ${item?.prison_id===p.prison_id?'selected':''}>${escapeHtml(p.prison_name)}</option>`).join('');
+
+    openModal(isEdit ? 'تعديل بيانات الضابط' : 'تعيين ضابط جديد', `
+        <div class="form-grid">
+            ${buildPersonFormFields('o', item, defaultNid, isEdit, { middleName: 'أحمد', dob: '1988-01-01', street: 'شارع الجيش', district: 'المعادي' })}
+            <div class="form-group"><label>رقم الشارة (تلقائي)</label><input id="o_bdg" value="${escapeHtml(defaultBadge)}"></div>
+            <div class="form-group"><label>الرتبة العسكرية</label><input id="o_rnk" value="${escapeHtml(item?.military_rank||'نقيب')}"></div>
+            <div class="form-group"><label>الوردية</label><select id="o_shf">${['Morning','Evening','Night'].map(s=>`<option value="${s}" ${item?.shift===s?'selected':''}>${tr('shift', s)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>تاريخ التعيين</label><input type="date" id="o_hdt" value="${escapeHtml(item?.hire_date||'2020-01-01')}"></div>
+            <div class="form-group"><label>الراتب</label><input type="number" id="o_sal" value="${escapeHtml(item?.salary||15000)}"></div>
+            <div class="form-group"><label>السجن التابع له</label><select id="o_pid">${prOpts}</select></div>
+        </div>
+    `, () => {
+        const body = collectPersonFormValues('o', {
+            badge_number: document.getElementById('o_bdg').value,
+            military_rank: document.getElementById('o_rnk').value,
+            shift: document.getElementById('o_shf').value,
+            hire_date: document.getElementById('o_hdt').value,
+            salary: document.getElementById('o_sal').value,
+            prison_id: document.getElementById('o_pid').value
+        });
+        return apiCall(isEdit ? `/api/officers/${encodeURIComponent(item.national_id)}` : '/api/officers', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function openVisitorModal(item = null) {
+    const isEdit = !!item;
+    const defaultNid = isEdit ? item.national_id : nextNationalId('visitor');
+
+    openModal(isEdit ? 'تعديل التصريح الأمني للزائر' : 'تسجيل زائر جديد', `
+        <div class="form-grid">
+            ${buildPersonFormFields('v', item, defaultNid, isEdit, { middleName: 'علي', dob: '1985-05-05', street: 'شارع النصر', district: 'الدقي', city: 'الجيزة' })}
+            <div class="form-group"><label>حالة التصريح الأمني</label><select id="v_clr">${['Cleared','Pending','Blacklisted'].map(s=>`<option value="${s}" ${item?.clearance_status===s?'selected':''}>${tr('clearance', s)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>تاريخ آخر فحص أمني</label><input type="date" id="v_chk" value="${escapeHtml(item?.last_check_date||'2026-12-01')}"></div>
+        </div>
+    `, () => {
+        const body = collectPersonFormValues('v', {
+            clearance_status: document.getElementById('v_clr').value,
+            last_check_date: document.getElementById('v_chk').value
+        });
+        return apiCall(isEdit ? `/api/visitors/${encodeURIComponent(item.national_id)}` : '/api/visitors', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function openVisitModal(item = null) {
+    const isEdit = !!item;
+    const vOpts = STATE.visitors.map(v => {
+        const dis = v.clearance_status !== 'Cleared' ? 'disabled' : '';
+        return `<option value="${escapeHtml(v.national_id)}" ${dis}>${escapeHtml(v.full_name)} (${tr('clearance', v.clearance_status)})</option>`;
+    }).join('');
+    const iOpts = STATE.inmates.map(i => `<option value="${escapeHtml(i.national_id)}">${escapeHtml(i.inmate_code)} - ${escapeHtml(i.full_name)} (${i.cell_type ? tr('cellType', i.cell_type) : 'غير مسكّن'})</option>`).join('');
+    const oOpts = STATE.officers.map(o => `<option value="${escapeHtml(o.national_id)}">${escapeHtml(o.badge_number)} - ${escapeHtml(o.full_name)}</option>`).join('');
+    openModal(isEdit ? 'تعديل بيانات الزيارة' : 'حجز تصريح زيارة جديد', `
+        <div class="form-grid">
+            ${!isEdit ? `
+            <div class="form-group"><label>الزائر (المصرّح لهم فقط)</label><select id="vs_v">${vOpts || '<option value="">لا يوجد زوار</option>'}</select></div>
+            <div class="form-group"><label>النزيل المزار</label><select id="vs_i">${iOpts || '<option value="">لا يوجد نزلاء</option>'}</select></div>
+            <div class="form-group"><label>الضابط المشرف</label><select id="vs_o">${oOpts || '<option value="">لا يوجد ضباط</option>'}</select></div>
+            ` : ''}
+            <div class="form-group"><label>تاريخ الزيارة</label><input type="date" id="vs_dt" value="${escapeHtml(item?.visit_date||'2026-12-20')}"></div>
+            <div class="form-group"><label>وقت البدء</label><input type="time" id="vs_tm" value="${escapeHtml(item?.start_time||'10:00')}"></div>
+            <div class="form-group"><label>المدة (10 إلى 120 دقيقة)</label><input type="number" min="10" max="120" id="vs_dur" value="${escapeHtml(item?.duration_minutes||30)}"></div>
+            <div class="form-group"><label>صلة القرابة</label><input id="vs_rel" value="${escapeHtml(item?.relation_to_inmate||'أخ')}"></div>
+            <div class="form-group"><label>حالة الزيارة</label><select id="vs_st">${['Approved','Completed','Rejected','Cancelled'].map(s=>`<option value="${s}" ${item?.visit_status===s?'selected':''}>${tr('visitStatus', s)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>سبب الرفض (إن وُجد)</label><input id="vs_rej" value="${escapeHtml(item?.rejection_reason||'')}"></div>
+        </div>
+    `, () => {
+        if (!isEdit) {
+            const vNid = document.getElementById('vs_v').value;
+            const visObj = STATE.visitors.find(v => String(v.national_id).trim() === String(vNid).trim());
+            if (!visObj || visObj.clearance_status !== 'Cleared') {
+                showToast(`رفض تسجيل الزيارة: حالة التصريح الأمني للزائر (${tr('clearance', visObj?.clearance_status)}) لا تسمح بالزيارة.`, false);
+                return;
+            }
+        }
+        const body = {
+            visitor_nid: document.getElementById('vs_v')?.value,
+            inmate_nid: document.getElementById('vs_i')?.value,
+            officer_nid: document.getElementById('vs_o')?.value,
+            visit_date: document.getElementById('vs_dt').value,
+            start_time: document.getElementById('vs_tm').value,
+            duration_minutes: document.getElementById('vs_dur').value,
+            relation_to_inmate: document.getElementById('vs_rel').value,
+            visit_status: document.getElementById('vs_st').value,
+            rejection_reason: document.getElementById('vs_rej').value
+        };
+        return apiCall(isEdit ? `/api/visits/${item.visit_id}` : '/api/visits', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function openCaseModal(item = null) {
+    const isEdit = !!item;
+    const defaultCaseNum = isEdit ? item.case_number : nextIdFromList(STATE.cases.map(x => x.case_number), 'CASE-2026-001');
+
+    openModal(isEdit ? 'تعديل القضية الجنائية' : 'تسجيل قضية جنائية جديدة', `
+        <div class="form-grid">
+            <div class="form-group"><label>رقم القضية (تلقائي)</label><input id="cs_num" value="${escapeHtml(defaultCaseNum)}" ${isEdit?'disabled':''}></div>
+            <div class="form-group"><label>نوع الجريمة</label><input id="cs_crm" value="${escapeHtml(item?.crime_type||'')}"></div>
+            <div class="form-group"><label>المحكمة</label><input id="cs_crt" value="${escapeHtml(item?.court_name||'محكمة جنايات القاهرة')}"></div>
+            <div class="form-group"><label>تاريخ الحكم</label><input type="date" id="cs_vdt" value="${escapeHtml(item?.verdict_date||'2026-01-10')}"></div>
+            <div class="form-group"><label>مدة الحكم (بالشهور)</label><input type="number" min="1" id="cs_mon" value="${escapeHtml(item?.sentence_months||36)}"></div>
+            <div class="form-group"><label>تاريخ التنفيذ</label><input type="date" id="cs_adt" value="${escapeHtml(item?.admission_date||'2026-01-15')}"></div>
+            <div class="form-group"><label>تاريخ الإفراج المتوقع</label><input type="date" id="cs_edt" value="${escapeHtml(item?.expected_release||'2029-01-15')}"></div>
+        </div>
+    `, () => {
+        const body = {
+            case_number: document.getElementById('cs_num').value,
+            crime_type: document.getElementById('cs_crm').value,
+            court_name: document.getElementById('cs_crt').value,
+            verdict_date: document.getElementById('cs_vdt').value,
+            sentence_months: document.getElementById('cs_mon').value,
+            admission_date: document.getElementById('cs_adt').value,
+            expected_release: document.getElementById('cs_edt').value
+        };
+        return apiCall(isEdit ? `/api/cases/${encodeURIComponent(item.case_number)}` : '/api/cases', isEdit ? 'PUT' : 'POST', body);
+    });
+}
+
+function openLinkCaseModal() {
+    const iOpts = STATE.inmates.map(i => `<option value="${escapeHtml(i.national_id)}">${escapeHtml(i.inmate_code)} - ${escapeHtml(i.full_name)}</option>`).join('');
+    const cOpts = STATE.cases.map(c => `<option value="${escapeHtml(c.case_number)}">${escapeHtml(c.case_number)} - ${escapeHtml(c.crime_type)}</option>`).join('');
+    openModal('ربط نزيل بقضية جنائية', `
+        <div class="form-grid">
+            <div class="form-group"><label>النزيل</label><select id="lc_nid">${iOpts}</select></div>
+            <div class="form-group"><label>القضية الجنائية</label><select id="lc_num">${cOpts}</select></div>
+            <div class="form-group"><label>الدور في الجريمة</label><input id="lc_rol" value="فاعل أصلي (Principal)"></div>
+        </div>
+    `, () => {
+        return apiCall('/api/inmate-cases', 'POST', {
+            inmate_nid: document.getElementById('lc_nid').value,
+            case_number: document.getElementById('lc_num').value,
+            role_in_crime: document.getElementById('lc_rol').value
+        });
+    });
+}
+
+function filterTables() {
+    const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    document.querySelectorAll('tbody tr').forEach(trEl => {
+        trEl.style.display = !q || trEl.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+}
+
+function scheduleFilterTables() {
+    if (_filterRafId) cancelAnimationFrame(_filterRafId);
+    _filterRafId = requestAnimationFrame(() => {
+        _filterRafId = null;
+        filterTables();
+    });
+}
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('appModal').classList.contains('open')) {
+        closeModal();
+    }
+});
+
+window.addEventListener('DOMContentLoaded', () => loadState(false));
+</script>
+</body>
+</html>
